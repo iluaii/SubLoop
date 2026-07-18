@@ -26,11 +26,13 @@ jobs:
 
       # install-qt-action installs Qt via aqtinstall (a Python package) under the
       # hood; pin an interpreter explicitly instead of relying on whatever
-      # "python"/pip happens to be on the runner's PATH by default.
+      # "python"/pip happens to be on the runner's PATH by default. 3.11, not
+      # 3.12 — 3.12 dropped the distutils module that some of aqtinstall's older
+      # dependencies still expect when pip builds them from source.
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
