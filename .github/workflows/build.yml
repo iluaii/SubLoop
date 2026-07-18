@@ -34,11 +34,13 @@ jobs:
         with:
           python-version: "3.11"
 
+      # QtSvg ships as part of the base desktop install for Qt6, not as an addon —
+      # passing modules: "qtsvg" makes aqt search the addon list for a package
+      # that isn't there ("packages ['qtsvg'] were not found while parsing XML").
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.7.2"
-          modules: "qtsvg"
           cache: true
 
       - name: Configure
