@@ -1,0 +1,81 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux
+          - os: windows-latest
+            name: windows
+          - os: macos-latest
+            name: macos
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.7.*"
+          modules: "qtsvg"
+          cache: true
+
+      - name: Configure
+        run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure -C Release
+
+      # --- Package: bundle the Qt runtime next to the binary so it runs on a
+      # machine that doesn't have Qt installed. ---
+
+      - name: Package (Linux)
+        if: matrix.name == 'linux'
+        run: |
+          mkdir -p dist
+          cp build/SubLoop dist/
+          # Qt's own libs are typically already present via the system package
+          # manager on Linux; ship the binary as-is here. Swap this step for
+          # linuxdeploy + an AppImage later if a fully self-contained build
+          # turns out to be needed.
+          tar -czf SubLoop-linux.tar.gz -C dist .
+
+      - name: Package (Windows)
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: |
+          # install-qt-action already puts windeployqt on PATH.
+          New-Item -ItemType Directory -Force -Path dist
+          Copy-Item build/Release/SubLoop.exe dist/
+          windeployqt.exe dist/SubLoop.exe --release
+          Compress-Archive -Path dist/* -DestinationPath SubLoop-windows.zip
+
+      - name: Package (macOS)
+        if: matrix.name == 'macos'
+        run: |
+          macdeployqt build/SubLoop.app -dmg
+          mv build/SubLoop.dmg SubLoop-macos.dmg
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SubLoop-${{ matrix.name }}
+          path: |
+            SubLoop-linux.tar.gz
+            SubLoop-windows.zip
+            SubLoop-macos.dmg
+          if-no-files-found: ignore

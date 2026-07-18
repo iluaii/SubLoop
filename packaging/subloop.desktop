@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SubLoop
+Comment=Local, private subscription tracker
+Exec=__EXEC_PATH__
+Icon=subloop
+Terminal=false
+Categories=Utility;Finance;

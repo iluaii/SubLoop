@@ -1,0 +1,16 @@
+<RCC>
+    <qresource prefix="/">
+        <file>icons/menu.svg</file>
+        <file>icons/menu-light.svg</file>
+        <file>icons/close.svg</file>
+        <file>icons/close-light.svg</file>
+        <file>icons/plus.svg</file>
+        <file>icons/back.svg</file>
+        <file>icons/back-light.svg</file>
+        <file>icons/chevron-down.svg</file>
+        <file>icons/chevron-up.svg</file>
+        <file>icons/app.svg</file>
+        <file>icons/wrench.svg</file>
+        <file>icons/wrench-light.svg</file>
+    </qresource>
+</RCC>
