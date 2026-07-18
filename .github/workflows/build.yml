@@ -24,6 +24,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # install-qt-action installs Qt via aqtinstall (a Python package) under the
+      # hood; pin an interpreter explicitly instead of relying on whatever
+      # "python"/pip happens to be on the runner's PATH by default.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
