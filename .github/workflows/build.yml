@@ -24,6 +24,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Temporary diagnostic: figure out which Xcode versions are actually
+      # available on this runner before guessing which one still ships AGL.framework.
+      - name: List available Xcode versions (macOS)
+        if: matrix.name == 'macos'
+        run: |
+          ls /Applications | grep Xcode
+          echo "---"
+          ls /Applications/Xcode_26.5.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/ | grep -i agl || echo "AGL.framework confirmed absent from the 26.5 SDK"
+
       # The macOS runner's bundled CMake is old enough that its FindOpenGL module
       # unconditionally links "-framework AGL", a framework Apple has since
       # dropped from the SDK ("ld: framework 'AGL' not found"). Newer CMake only
