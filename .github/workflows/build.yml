@@ -24,6 +24,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The macOS runner's bundled CMake is old enough that its FindOpenGL module
+      # unconditionally links "-framework AGL", a framework Apple has since
+      # dropped from the SDK ("ld: framework 'AGL' not found"). Newer CMake only
+      # links it if it actually exists — get a current CMake instead of whatever
+      # ships baked into the image. (Harmless on Linux/Windows, so left unconditional.)
+      - name: Set up CMake
+        uses: lukka/get-cmake@latest
+
       # install-qt-action installs Qt via aqtinstall (a Python package) under the
       # hood; pin an interpreter explicitly instead of relying on whatever
       # "python"/pip happens to be on the runner's PATH by default. 3.11, not
