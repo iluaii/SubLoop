@@ -37,10 +37,14 @@ jobs:
       # QtSvg ships as part of the base desktop install for Qt6, not as an addon —
       # passing modules: "qtsvg" makes aqt search the addon list for a package
       # that isn't there ("packages ['qtsvg'] were not found while parsing XML").
+      #
+      # 6.8.1, not 6.7.2 — 6.7.x's exported CMake config unconditionally links
+      # "-framework AGL" on macOS, a framework Apple has since dropped from newer
+      # SDKs ("ld: framework 'AGL' not found"); later Qt releases stopped doing that.
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: "6.7.2"
+          version: "6.8.1"
           cache: true
 
       - name: Configure
@@ -49,8 +53,13 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
+      # QTEST_MAIN spins up a real QApplication, which needs a display — the
+      # offscreen platform plugin lets it run without one on any of the three CI
+      # runners (none of them have a real display attached).
       - name: Run tests
         run: ctest --test-dir build --output-on-failure -C Release
+        env:
+          QT_QPA_PLATFORM: offscreen
 
       # --- Package: bundle the Qt runtime next to the binary so it runs on a
       # machine that doesn't have Qt installed. ---
